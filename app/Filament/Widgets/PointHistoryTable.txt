@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Models\PointHistori;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget as BaseWidget;
+use Illuminate\Contracts\View\View;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Builder;
+
+class PointHistoryTable extends BaseWidget
+{
+    protected int | string | array $columnSpan = 'full';
+
+    protected static ?int $sort = 3;
+
+    protected function getTableQuery(): Builder
+    {
+        return PointHistori::query()->latest();
+    }
+
+    protected function getTableRecordsPerPageSelectOptions(): array
+    {
+        return [5, 10, 25, 50];
+    }
+
+    protected function getTableColumns(): array
+    {
+        return [
+            Tables\Columns\TextColumn::make('customer.nama_customer')
+                ->label('Nama Customer'),
+            Tables\Columns\TextColumn::make('points')
+                ->label('Points')
+                ->badge()
+                ->color(fn($record) => $record->points > 0 ? 'success' : 'danger')
+                ->icon(
+                    fn($record) => $record->points > 0
+                        ? 'heroicon-o-arrow-up'
+                        : 'heroicon-o-arrow-down'
+                ),
+            Tables\Columns\TextColumn::make('type')
+                ->badge()
+                ->color(fn($record) => match ($record->type) {
+                    'order' => 'success',
+                    'redemption' => 'danger',
+                    'refund' => 'warning',
+                    default => 'gray'
+                }),
+            Tables\Columns\TextColumn::make('description')
+                ->limit(30),
+
+            Tables\Columns\TextColumn::make('created_at')
+                ->dateTime(),
+        ];
+    }
+}
